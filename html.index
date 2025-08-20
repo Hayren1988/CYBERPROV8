@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel de Monitoramento de Riscos de Cibersegurança</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #232946;
+            color: #fffffe;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            background: #121629;
+            border: none;
+        }
+        .card-title {
+            color: #eebbc3;
+        }
+        .chart-container {
+            position: relative;
+            height: 270px;
+            width: 100%;
+        }
+        .log-area {
+            background: #232946;
+            border: 1px solid #eebbc3;
+            font-size: 0.95em;
+            height: 150px;
+            overflow-y: auto;
+            color: #fffffe;
+            padding: .5em;
+        }
+        .btn-custom {
+            background: #eebbc3;
+            color: #232946;
+            border: none;
+        }
+        .btn-custom:hover {
+            background: #f4dada;
+            color: #121629;
+        }
+        .stealth {
+            color: #b8c1ec;
+            font-style: italic;
+            font-size: 0.97em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <h1 class="mb-3 text-center">Painel de Monitoramento de Riscos de Cibersegurança</h1>
+        <div class="row g-4">
+            <!-- Gráfico de Ataques -->
+            <div class="col-md-6">
+                <div class="card p-3 h-100">
+                    <h5 class="card-title">Tentativas de Ataque (últimas horas)</h5>
+                    <div class="chart-container">
+                        <canvas id="attackChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <!-- Gráfico de Exposição de Dados -->
+            <div class="col-md-6">
+                <div class="card p-3 h-100">
+                    <h5 class="card-title">Nível de Exposição de Dados</h5>
+                    <div class="chart-container">
+                        <canvas id="exposureChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4 mt-2">
+            <!-- Simulação de Ataques -->
+            <div class="col-md-6">
+                <div class="card p-3 h-100">
+                    <h5 class="card-title">Simulador de Ataques</h5>
+                    <div class="mb-2">
+                        <button id="bruteForceBtn" class="btn btn-custom me-2 mb-2">Simular Força Bruta (Sigiloso)</button>
+                        <button id="phishingBtn" class="btn btn-custom mb-2">Simular Phishing</button>
+                    </div>
+                    <div class="log-area" id="attackLog">
+                        <span class="stealth">Clique para simular ataques. Eventos de força bruta são registrados de forma sigilosa.</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Informações Gerais -->
+            <div class="col-md-6">
+                <div class="card p-3 h-100">
+                    <h5 class="card-title">Status do Sistema</h5>
+                    <ul>
+                        <li><b>Firewall:</b> Ativo</li>
+                        <li><b>Proteção contra força bruta:</b> Ativa e em modo de monitoramento sigiloso</li>
+                        <li><b>Sensores de exposição:</b> 100% operacionais</li>
+                    </ul>
+                    <p class="mt-2">
+                        <span style="color:#eebbc3;">Dica:</span> O sistema registra tentativas de força bruta sem alertar visualmente o usuário final, garantindo resposta proativa sem exposição do monitoramento.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bootstrap JS, Chart.js, e animações -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        // Gráfico de Ataques
+        const attackCtx = document.getElementById('attackChart').getContext('2d');
+        const attackChart = new Chart(attackCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 12}, (_, i) => `${i+1}h atrás`),
+                datasets: [{
+                    label: 'Tentativas',
+                    data: [3, 5, 8, 9, 12, 8, 7, 6, 10, 11, 13, 7],
+                    borderColor: '#eebbc3',
+                    backgroundColor: 'rgba(238, 187, 195, 0.2)',
+                    tension: 0.3
+                }]
+            },
+            options: {
+                scales: {
+                    x: { ticks: { color: '#b8c1ec' } },
+                    y: { beginAtZero: true, ticks: { color: '#b8c1ec' } }
+                },
+                plugins: {
+                    legend: { labels: { color: '#eebbc3' } }
+                }
+            }
+        });
+
+        // Gráfico de Exposição de Dados
+        const exposureCtx = document.getElementById('exposureChart').getContext('2d');
+        const exposureChart = new Chart(exposureCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Exposto', 'Protegido'],
+                datasets: [{
+                    label: 'Exposição',
+                    data: [16, 84],
+                    backgroundColor: [
+                        'rgba(238, 187, 195, 0.8)',
+                        'rgba(184, 193, 236, 0.8)'
+                    ],
+                    borderWidth: 2,
+                    borderColor: ['#eebbc3', '#b8c1ec']
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        labels: { color: '#b8c1ec' }
+                    }
+                }
+            }
+        });
+
+        // Lógica de simulação (sigilosa para força bruta)
+        const attackLog = document.getElementById('attackLog');
+        let bruteForceCount = 0;
+
+        function logAttack(type, stealth=false) {
+            const now = new Date();
+            const time = now.toLocaleTimeString('pt-BR');
+            if (type === 'brute') {
+                bruteForceCount++;
+                // Não exibe no log principal, apenas armazena internamente
+                // Opcional: enviar para um endpoint oculto, registrar em localStorage, etc.
+                // Exemplo: localStorage.setItem('bruteForceAttempts', bruteForceCount);
+            } else {
+                const msg = `<div>[${time}] <b>${type === 'phishing' ? 'Simulação de Phishing detectada!' : 'Evento'}</b></div>`;
+                attackLog.innerHTML = msg + attackLog.innerHTML;
+            }
+        }
+
+        document.getElementById('bruteForceBtn').onclick = () => {
+            logAttack('brute', true);
+            // Opcional: mostrar mensagem só se admin ativar o modo debug
+            // alert('Tentativa de força bruta registrada sigilosamente.');
+        };
+
+        document.getElementById('phishingBtn').onclick = () => {
+            logAttack('phishing');
+        };
+    </script>
+</body>
+</html>
